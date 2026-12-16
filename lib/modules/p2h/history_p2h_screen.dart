@@ -94,6 +94,7 @@ class _HistoryP2hScreenState extends ConsumerState<HistoryP2hScreen> {
                           );
                         }
                         final item = data[index];
+
                         return Container(
                           decoration: BoxDecoration(
                             color: AppColors.white,
@@ -248,7 +249,7 @@ class _HistoryP2hScreenState extends ConsumerState<HistoryP2hScreen> {
               );
             },
             loading: () => Center(child: LoadingList()),
-            error: (e, st) => Center(child: ErrorList()),
+            error: (e, st) => Center(child: ErrorList(message: e.toString())),
           ),
         ),
       ],

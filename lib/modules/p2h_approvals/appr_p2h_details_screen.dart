@@ -34,8 +34,6 @@ class _ApprP2hDetailsScreenState extends ConsumerState<ApprP2hDetailsScreen> {
         .read(verifyP2hProvider.notifier)
         .upload(_formData);
 
-    debugPrint(_formData.toString());
-
     if (!mounted) return;
 
     LoadingWidget.hide(context);
@@ -108,7 +106,7 @@ class _ApprP2hDetailsScreenState extends ConsumerState<ApprP2hDetailsScreen> {
                         itemValue(
                           title: "Shift",
                           value:
-                              "${widget.item.shift.name} (${widget.item.shift.start_time} - ${widget.item.shift.end_time})",
+                              "${widget.item.work_shift == "D" ? "Day Shift" : "Night Shift"}",
                         ),
                         itemValue(
                           title: "Lama Tidur",
@@ -241,10 +239,12 @@ class _ApprP2hDetailsScreenState extends ConsumerState<ApprP2hDetailsScreen> {
                                             title: "Tanggal Disetujui",
                                             value: approval.approved_at != null
                                                 ? DateFormat(
-                                                    'dd MMMM yyyy HH:mm',
+                                                    'dd MMM yyyy HH:mm',
                                                     'id_ID',
                                                   ).format(
-                                                    DateTime.parse(
+                                                    DateFormat(
+                                                      "yyyy-MM-dd HH:mm:ss",
+                                                    ).parse(
                                                       approval.approved_at!,
                                                     ),
                                                   )

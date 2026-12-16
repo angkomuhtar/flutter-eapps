@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_eapps/core/constants/app_colors.dart';
-import 'package:flutter_eapps/core/models/clock_today_model.dart';
 import 'package:flutter_eapps/core/models/units_model.dart';
 import 'package:flutter_eapps/core/utils/options_provider.dart';
-import 'package:flutter_eapps/modules/attendance/attendance_provider.dart';
-import 'package:flutter_eapps/modules/dashboard/dashboard_repository.dart';
 import 'package:flutter_eapps/modules/p2h/p2h_page.dart';
 import 'package:flutter_eapps/modules/p2h/p2h_provider.dart';
 import 'package:flutter_eapps/widget/dropdown-widget.dart';
@@ -56,6 +53,11 @@ class ChecklistFormData {
   };
 }
 
+const shift = [
+  {"value": "D", "label": "Day Shift"},
+  {"value": "N", "label": "Night Shift"},
+];
+
 class _AddP2hScreenState extends ConsumerState<AddP2hScreen> {
   final _formKey = GlobalKey<FormState>();
   final categoryKey = GlobalKey<FormFieldState<UnitCategoryModel>>();
@@ -70,7 +72,7 @@ class _AddP2hScreenState extends ConsumerState<AddP2hScreen> {
   UnitCategoryModel? _selectedCategory;
   UnitsModel? selectedUnit;
   DateTime? dateTime;
-  Shift? _selectedShift;
+  Map<String, String>? _selectedShift;
 
   int getDurationInMinutes(DateTime start, DateTime end) {
     return end.difference(start).inMinutes;
@@ -132,6 +134,7 @@ class _AddP2hScreenState extends ConsumerState<AddP2hScreen> {
     _formKey.currentState!.save();
 
     _formData['inspections'] = _checklistData.map((e) => e.toJson()).toList();
+    debugPrint(_formData.toString());
 
     LoadingWidget.show(context, message: 'Menyimpan Laporan P2H');
 
@@ -183,9 +186,7 @@ class _AddP2hScreenState extends ConsumerState<AddP2hScreen> {
     final inspection = ref.watch(
       getP2hInspectionProvider((selectedUnit?.id).toString()),
     );
-    final today = ref.watch(todayAttendanceProvider).valueOrNull;
     final myForm = ref.watch(myP2hFormProvider);
-    final shiftList = ref.watch(listShiftProvider).valueOrNull ?? [];
 
     return Column(
       children: [
@@ -237,26 +238,6 @@ class _AddP2hScreenState extends ConsumerState<AddP2hScreen> {
                         spacing: 16,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // if (today?.shift == null)
-                          //   Container(
-                          //     width: double.infinity,
-                          //     decoration: BoxDecoration(
-                          //       color: AppColors.primary,
-                          //       borderRadius: BorderRadius.circular(8),
-                          //     ),
-                          //     padding: const EdgeInsets.symmetric(
-                          //       horizontal: 16,
-                          //       vertical: 12,
-                          //     ),
-                          //     child: Text(
-                          //       'Anda tidak memiliki shift kerja hari ini. Silakan melakukan absen masuk terlebih dahulu sebelum mengisi laporan P2H.',
-                          //       style: TextStyle(
-                          //         fontSize: 12,
-                          //         fontWeight: FontWeight.w700,
-                          //         color: AppColors.white,
-                          //       ),
-                          //     ),
-                          //   ),
                           Container(
                             width: double.infinity,
                             child: Row(
@@ -346,12 +327,11 @@ class _AddP2hScreenState extends ConsumerState<AddP2hScreen> {
                               ],
                             ),
                           ),
-                          DropdownWidget<Shift>(
+                          DropdownWidget<Map<String, String>>(
                             labelText: 'Shift Kerja',
                             value: _selectedShift,
-                            items: shiftList,
-                            itemLabel: (shift) =>
-                                '${shift.name} (${shift.start} - ${shift.end})',
+                            items: shift,
+                            itemLabel: (d) => d['label'] ?? "",
                             validator: FormBuilderValidators.required(
                               errorText: 'Pilih salah satu',
                             ),
@@ -359,7 +339,7 @@ class _AddP2hScreenState extends ConsumerState<AddP2hScreen> {
                               setState(() {
                                 _selectedShift = value;
                               });
-                              _formData['work_shift_id'] = value?.id;
+                              _formData['work_shift'] = value?['value'];
                             },
                           ),
 
@@ -878,7 +858,9 @@ class _AddP2hScreenState extends ConsumerState<AddP2hScreen> {
               );
             },
             loading: () => Center(child: LoadingList()),
-            error: (e, st) => Center(child: ErrorList()),
+            error: (e, st) {
+              return Center(child: ErrorList(message: e.toString()));
+            },
           ),
         ),
       ],

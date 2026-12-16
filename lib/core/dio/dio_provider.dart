@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final dioProvider = Provider.family<Dio, ApiType>((ref, type) {
   final dio = Dio(BaseOptions(baseUrl: baseUrl(type)));
 
-  dio.interceptors.add(AuthInterceptor(ref, dio));
+  dio.interceptors.add(AuthInterceptor(ref, dio, type));
 
   return dio;
 });

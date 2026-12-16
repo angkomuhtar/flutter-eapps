@@ -41,6 +41,27 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     final user = ref.watch(userLoginDataProvider).valueOrNull;
     final version = ref.watch(getVersionDataProvider);
 
+    final features = [
+      (
+        title: 'Hazard Report',
+        icon: 'assets/features/hazard-report.png',
+        route: '/hazard-report',
+        minClass: 4,
+      ),
+      (
+        title: 'Laporan Inspeksi',
+        icon: 'assets/features/inspection.png',
+        route: '/inspection-report',
+        minClass: 4,
+      ),
+      (
+        title: 'Laporan P2H',
+        icon: 'assets/features/p2h.png',
+        route: '/approval-p2h',
+        minClass: 3,
+      ),
+    ];
+
     double reportWidth = MediaQuery.of(context).size.width - (16 * 7);
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -246,7 +267,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                     if (user != null &&
                         (user.roles == 'superadmin' ||
                             (user.employee?.class_jabatan != null &&
-                                user.employee!.class_jabatan >= 4)))
+                                user.employee!.class_jabatan >= 3)))
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
@@ -291,27 +312,28 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 spacing: 16,
                                 children: [
-                                  FeatureButton(
-                                    title: "Hazard Report",
-                                    icon: "assets/features/hazard-report.png",
-                                    onTap: () => context.push('/hazard-report'),
-                                    width: reportWidth * 0.25,
-                                  ),
-                                  FeatureButton(
-                                    title: "Laporan Inspeksi",
-                                    icon: "assets/features/inspection.png",
-                                    onTap: () => {
-                                      context.push('/inspection-report'),
-                                    },
-                                    width: reportWidth * 0.25,
-                                  ),
-                                  FeatureButton(
-                                    title: "Laporan P2H",
-                                    icon: "assets/features/p2h.png",
-                                    onTap: () => {
-                                      context.push('/approval-p2h'),
-                                    },
-                                  ),
+                                  ...features
+                                      .where((feature) {
+                                        if (user.roles == 'superadmin') {
+                                          return true;
+                                        } else if (user
+                                                .employee
+                                                ?.class_jabatan !=
+                                            null) {
+                                          return user.employee!.class_jabatan >=
+                                              feature.minClass;
+                                        }
+                                        return false;
+                                      })
+                                      .map(
+                                        (feature) => FeatureButton(
+                                          title: feature.title,
+                                          icon: feature.icon,
+                                          onTap: () =>
+                                              context.push(feature.route),
+                                          width: reportWidth * 0.25,
+                                        ),
+                                      ),
                                 ],
                               ),
                             ),
@@ -423,9 +445,24 @@ class AllFeatureWidget extends StatelessWidget {
                       onTap: () => {context.push('/sop')},
                     ),
                     FeatureButton(
+                      title: "Distribusi BBM",
+                      icon: "assets/features/fuel-distribution.png",
+                      onTap: () => {context.push('/fuel-distribution')},
+                    ),
+                  ],
+                ),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    FeatureButton(
                       title: "Surat Lembur",
                       icon: "assets/features/overtime.png",
                       onTap: () => {print("Surat Perintah Lembur")},
+                    ),
+                    FeatureButton(
+                      title: "Coal Weight",
+                      icon: "assets/features/coal-weight.png",
+                      onTap: () => {context.push('/coal-weight')},
                     ),
                   ],
                 ),

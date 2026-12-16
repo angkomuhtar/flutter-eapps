@@ -187,22 +187,29 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
   }
 
   Future<void> _handleClockAction({required String type, String? date}) async {
+    if (_selectedShift == null && type == 'in') {
+      _showErrorDialog('Silakan pilih shift terlebih dahulu.');
+      return;
+    }
+
+    if (type == 'out') {
+      final confirmed = await _showConfirmDialog(
+        'Apakah Anda yakin ingin melakukan clock out Sekarang?',
+      );
+      if (confirmed != true) return;
+    }
+
     await _getCurrentLocation();
 
-    if (_currentPosition == null) {
+    if (_currentPosition == null || _lastPosition == null) {
       _showErrorDialog('Gagal mendapatkan lokasi saat ini.');
       return;
     }
 
-    if (_selectedShift == null && type == 'in') {
-      _showErrorDialog('Silakan pilih shift terlebih dahulu.');
-      return;
-    }
-
-    if (_selectedShift == null && type == 'in') {
-      _showErrorDialog('Silakan pilih shift terlebih dahulu.');
-      return;
-    }
+    _isWithinRadius = _checkIfWithinRadius(
+      _currentPosition!,
+      ref.read(allowedRadiusProvider).valueOrNull ?? [],
+    );
 
     if (!_isWithinRadius) {
       _showErrorDialog(
@@ -249,14 +256,6 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
   }
 
   Future<void> _performClockOut(String? date) async {
-    final confirmed = await _showConfirmDialog(
-      'Apakah Anda yakin ingin melakukan clock out Sekarang?',
-    );
-
-    if (confirmed != true) {
-      return;
-    }
-
     try {
       await ref
           .read(clockInOutProvider.notifier)

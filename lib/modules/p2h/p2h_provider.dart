@@ -30,7 +30,14 @@ class GetP2hInspection extends _$GetP2hInspection {
       return items;
     } catch (e) {
       debugPrint('Error fetching PIC details: $e');
-      throw Exception('Failed to load PIC details: $e');
+
+      String errorMessage = 'Terjadi kesalahan';
+      if (e is DioException) {
+        final statusCode = e.response?.statusCode;
+        debugPrint('DioException: ${e.response}, Status code: $statusCode');
+        errorMessage = getErrorMessage(statusCode ?? 0);
+      }
+      throw AppException(errorMessage);
     }
   }
 }
@@ -97,7 +104,7 @@ class HistoryP2h extends _$HistoryP2h {
       final List list = data['data'];
 
       final newItems = list.map((e) {
-        // print('Fetched P2H history item: $e');
+        print('Fetched P2H history item: $e');
         return P2hModel.fromJson(e);
       }).toList();
 
@@ -112,7 +119,13 @@ class HistoryP2h extends _$HistoryP2h {
       return _items;
     } catch (e) {
       debugPrint('Error fetching P2H history: $e');
-      rethrow;
+      String errorMessage = 'Terjadi kesalahan';
+      if (e is DioException) {
+        final statusCode = e.response?.statusCode;
+        debugPrint('DioException: ${e.response}, Status code: $statusCode');
+        errorMessage = getErrorMessage(statusCode ?? 0);
+      }
+      throw AppException(errorMessage);
     }
   }
 
@@ -176,8 +189,13 @@ class MyP2hForm extends _$MyP2hForm {
       final data = res.data['data']['formMasters'] ?? null;
       return data.toString();
     } catch (e) {
-      debugPrint('Error fetching PIC details: $e');
-      throw Exception('Failed to load PIC details: $e');
+      String errorMessage = 'Terjadi kesalahan';
+      if (e is DioException) {
+        final statusCode = e.response?.statusCode;
+        debugPrint('DioException: ${e.response}, Status code: $statusCode');
+        errorMessage = getErrorMessage(statusCode ?? 0);
+      }
+      throw AppException(errorMessage);
     }
   }
 }

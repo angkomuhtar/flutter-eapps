@@ -102,7 +102,7 @@ class _P2hDetailsScreenState extends ConsumerState<P2hDetailsScreen> {
                         itemValue(
                           title: "Shift",
                           value:
-                              "${widget.item.shift.name} (${widget.item.shift.start_time} - ${widget.item.shift.end_time})",
+                              "${widget.item.work_shift == "D" ? "Day Shift" : "Night Shift"}",
                         ),
                         itemValue(
                           title: "Lama Tidur",
@@ -191,11 +191,11 @@ class _P2hDetailsScreenState extends ConsumerState<P2hDetailsScreen> {
                                             title: "Tanggal Disetujui",
                                             value: approval.approved_at != null
                                                 ? DateFormat(
-                                                    'dd MMMM yyyy HH:mm',
+                                                    'dd MMM yyyy HH:mm',
                                                     'id_ID',
                                                   ).format(
                                                     DateFormat(
-                                                      "yyyy/MM/dd - HH:mm:ss",
+                                                      "dd/MM/yyyy - HH:mm:ss",
                                                     ).parse(
                                                       approval.approved_at!,
                                                     ),

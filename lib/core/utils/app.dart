@@ -26,7 +26,7 @@ String getSleepMinutes(DateTime start, DateTime end) {
 String getErrorMessage(int statusCode) {
   return switch (statusCode) {
     400 => 'Data yang dikirim tidak valid',
-    401 => 'Sesi telah berakhir, silakan login kembali',
+    401 => 'Anda tidak memiliki akses untuk fitur ini',
     403 => 'Anda tidak memiliki akses untuk fitur ini',
     404 => 'Layanan tidak ditemukan',
     413 => 'Ukuran file terlalu besar',
@@ -85,4 +85,12 @@ String unitStatus(String? code) {
     default:
       return '-';
   }
+}
+
+class AppException implements Exception {
+  final String message;
+  AppException(this.message);
+
+  @override
+  String toString() => message;
 }

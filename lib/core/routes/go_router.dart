@@ -4,8 +4,10 @@ import 'package:flutter_eapps/core/models/contract_model.dart';
 import 'package:flutter_eapps/modules/attendance/attendance_history_screen.dart';
 import 'package:flutter_eapps/modules/attendance/attendance_page.dart';
 import 'package:flutter_eapps/modules/auth/login_screen.dart';
+import 'package:flutter_eapps/modules/coal-weight/coal_weight_page.dart';
 import 'package:flutter_eapps/modules/daily_activity/daily_activity_page.dart';
 import 'package:flutter_eapps/modules/dashboard/dashboard_page.dart';
+import 'package:flutter_eapps/modules/fuel_dist/fuel_dist_page.dart';
 import 'package:flutter_eapps/modules/hazard/hazard_details_screen.dart';
 import 'package:flutter_eapps/modules/hazard/hazard_page.dart';
 import 'package:flutter_eapps/modules/hazard_action/hazard_action_details_screen.dart';
@@ -258,6 +260,17 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           final item = state.extra as ApprP2hModel;
           return ApprP2hDetailsScreen(item: item);
         },
+      ),
+      GoRoute(
+        path: '/fuel-distribution',
+        name: 'fuel-distribution',
+        builder: (context, state) => const FuelDistPage(),
+      ),
+
+      GoRoute(
+        path: '/coal-weight',
+        name: 'coal-weight',
+        builder: (context, state) => const CoalWeightPage(),
       ),
     ],
     errorBuilder: (context, state) =>

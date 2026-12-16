@@ -57,24 +57,56 @@ class EmptyList extends StatelessWidget {
 }
 
 class ErrorList extends StatelessWidget {
-  const ErrorList({super.key});
+  final String? message;
+  const ErrorList({super.key, this.message = 'Terjadi kesalahan'});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 150),
+      padding: const EdgeInsets.symmetric(vertical: 150, horizontal: 24),
       child: Column(
         children: [
-          Lottie.asset('assets/lottie/error.json', width: 200),
+          Lottie.asset('assets/lottie/error.json', width: 160),
           Text(
-            'Terjadi kesalahan',
+            message ?? 'Terjadi kesalahan',
+            textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 16,
               color: AppColors.secondaryLight,
               fontWeight: FontWeight.w600,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class Maintenance extends StatelessWidget {
+  final String? message;
+  const Maintenance({super.key, this.message = 'Sedang dalam pemeliharaan'});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 150, horizontal: 24),
+          child: Column(
+            children: [
+              Lottie.asset('assets/lottie/plane.json', width: 200),
+              Text(
+                message ?? 'Sedang dalam pemeliharaan',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 18,
+                  color: AppColors.secondaryLight,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

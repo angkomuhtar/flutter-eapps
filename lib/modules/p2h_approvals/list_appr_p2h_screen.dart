@@ -256,7 +256,7 @@ class _ListApprP2hScreenState extends ConsumerState<ListApprP2hScreen> {
               );
             },
             loading: () => Center(child: LoadingList()),
-            error: (e, st) => Center(child: ErrorList()),
+            error: (e, st) => Center(child: ErrorList(message: e.toString())),
           ),
         ),
       ],

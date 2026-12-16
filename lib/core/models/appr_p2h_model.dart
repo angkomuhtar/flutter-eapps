@@ -208,7 +208,7 @@ class P2hModel {
   final String status;
   final String notes;
   final Unit unit;
-  final Shift shift;
+  final String work_shift;
   final List<Approval>? approvals;
 
   P2hModel({
@@ -222,7 +222,7 @@ class P2hModel {
     required this.status,
     required this.notes,
     required this.unit,
-    required this.shift,
+    required this.work_shift,
     this.approvals,
   });
 
@@ -238,7 +238,7 @@ class P2hModel {
       status: json['status'],
       notes: json['notes'] ?? '',
       unit: Unit.fromJson(json['unit']),
-      shift: Shift.fromJson(json['work_shift']),
+      work_shift: json['work_shift'] ?? '',
       approvals: json['approvals'] != null
           ? (json['approvals'] as List<dynamic>)
                 .map((e) => Approval.fromJson(e))
@@ -265,7 +265,7 @@ class ApprP2hModel extends P2hModel {
     required super.status,
     required super.notes,
     required super.unit,
-    required super.shift,
+    required super.work_shift,
     super.approvals,
   });
 
@@ -282,7 +282,7 @@ class ApprP2hModel extends P2hModel {
       notes: json['notes'] ?? '',
       user: User.fromJson(json['user']),
       unit: Unit.fromJson(json['unit']),
-      shift: Shift.fromJson(json['work_shift']),
+      work_shift: json['work_shift'] ?? '',
       form_masters: (json['form_master_checklists'] as List<dynamic>)
           .map((e) => FormMaster.fromJson(e))
           .toList(),

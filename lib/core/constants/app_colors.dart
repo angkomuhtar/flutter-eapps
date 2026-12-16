@@ -11,6 +11,8 @@ class AppColors {
   static const Color secondaryDark = Color(0xFF1A202C);
   static const Color secondaryLight = Color(0xFF4A5568);
 
+  static const Color tertiary = Color(0xFFD2F4F2);
+
   static const Color accent = Color(0xFFFB3640);
 
   static const Color success = Color(0xFF48BB78);

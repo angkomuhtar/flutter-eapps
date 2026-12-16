@@ -6,7 +6,7 @@ part of 'p2h_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$getP2hInspectionHash() => r'6ecbfb00dcc842426f43e0966b603f8bd5f4777b';
+String _$getP2hInspectionHash() => r'f6063fe4785ce7122bf474a03568f43b5ecdde67';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -186,7 +186,7 @@ final submitP2hProvider =
     );
 
 typedef _$SubmitP2h = AutoDisposeAsyncNotifier<void>;
-String _$historyP2hHash() => r'8b9c4c5aa29658e0d100b7921b5b7ee0ae1cf833';
+String _$historyP2hHash() => r'8b39597cca94468e709f0d4849bee53f9d1be7ba';
 
 abstract class _$HistoryP2h
     extends BuildlessAutoDisposeAsyncNotifier<List<P2hModel>> {
@@ -333,7 +333,7 @@ final closeP2hProvider =
     );
 
 typedef _$CloseP2h = AutoDisposeAsyncNotifier<void>;
-String _$myP2hFormHash() => r'423f02cc427af869f985c6d7526600bfbf39681a';
+String _$myP2hFormHash() => r'81a5927291838be4169b203f8cf9a2b6cbb0c6c6';
 
 /// See also [MyP2hForm].
 @ProviderFor(MyP2hForm)

@@ -58,7 +58,13 @@ class ListApprP2h extends _$ListApprP2h {
       return _items;
     } catch (e) {
       debugPrint('Error fetching P2H approvals: $e');
-      rethrow;
+      String errorMessage = 'Terjadi kesalahan';
+      if (e is DioException) {
+        final statusCode = e.response?.statusCode;
+        debugPrint('DioException: ${e.response}, Status code: $statusCode');
+        errorMessage = getErrorMessage(statusCode ?? 0);
+      }
+      throw AppException(errorMessage);
     }
   }
 

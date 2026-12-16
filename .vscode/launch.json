@@ -22,12 +22,6 @@
       "flutterMode": "release"
     },
     {
-      "name": "Iphone 17 pro",
-      "request": "launch",
-      "type": "dart",
-      "deviceId": "46AB18AF-B869-4512-B894-735B9A86AA9B"
-    },
-    {
       "name": "Pixel 8",
       "request": "launch",
       "type": "dart",
@@ -44,6 +38,12 @@
       "request": "launch",
       "type": "dart",
       "deviceId": "R9CR201N56J"
+    },
+    {
+      "name": "Iphone 17 pro",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "46AB18AF-B869-4512-B894-735B9A86AA9B"
     }
   ],
   "compounds": [

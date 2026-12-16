@@ -6,7 +6,7 @@ part of 'appr_p2h_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$listApprP2hHash() => r'f465cf8a82f9a20bd83e8ba99f8acc76233e9a92';
+String _$listApprP2hHash() => r'81d78d7257fd11832f3a5b184944a38e0d9a0b91';
 
 /// Copied from Dart SDK
 class _SystemHash {

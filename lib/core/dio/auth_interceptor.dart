@@ -1,13 +1,15 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_eapps/core/dio/dio_factory.dart';
 import 'package:flutter_eapps/modules/auth/auth_notifier.dart';
 import 'package:flutter_eapps/modules/auth/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor(this.ref, this.dio);
+  AuthInterceptor(this.ref, this.dio, this.type);
 
   final Ref ref;
   final Dio dio;
+  final ApiType type;
   bool _isRefreshing = false;
 
   @override
@@ -25,7 +27,9 @@ class AuthInterceptor extends Interceptor {
   @override
   void onError(err, handler) async {
     print('on Error ');
-    if (err.response?.statusCode == 401 && !_isRefreshing) {
+    if (err.response?.statusCode == 401 &&
+        type == ApiType.empapps &&
+        !_isRefreshing) {
       _isRefreshing = true;
 
       final success = await ref.read(authRepositoryProvider).refreshToken(dio);
