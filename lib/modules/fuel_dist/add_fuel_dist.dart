@@ -3,10 +3,12 @@ import 'package:flutter_eapps/core/constants/app_colors.dart';
 import 'package:flutter_eapps/core/models/asset_model.dart';
 import 'package:flutter_eapps/core/models/fuel_dist_model.dart';
 import 'package:flutter_eapps/widget/alert-widget.dart';
+import 'package:flutter_eapps/widget/card-widget.dart';
 import 'package:flutter_eapps/widget/text-input.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:gap/gap.dart';
+import 'package:flutter_eapps/modules/fuel_dist/close_fuel_session_page.dart';
 import 'package:flutter_eapps/modules/fuel_dist/fuel_dist_provider.dart';
 import 'package:flutter_eapps/widget/dropdown-widget.dart';
 import 'package:intl/intl.dart';
@@ -34,9 +36,9 @@ class _AddFuelDistWidgetState extends ConsumerState<AddFuelDistWidget> {
   final _formData = <String, dynamic>{};
   final _searchController = TextEditingController();
   final _assetController = TextEditingController();
+  final _literController = TextEditingController();
   final _subContAssetController = TextEditingController();
   final _dateTimeController = TextEditingController();
-
   int selectedSubcont = 0;
   DateTime? _startSession;
   String _selectedTypes = 'asset';
@@ -58,9 +60,18 @@ class _AddFuelDistWidgetState extends ConsumerState<AddFuelDistWidget> {
   void dispose() {
     _searchController.dispose();
     _assetController.dispose();
+    _literController.dispose();
     _subContAssetController.dispose();
     _dateTimeController.dispose();
     super.dispose();
+  }
+
+  void _addLiters(num amount) {
+    final current = num.tryParse(_literController.text) ?? 0;
+    _literController.text = (current + amount).toString();
+    _literController.selection = TextSelection.fromPosition(
+      TextPosition(offset: _literController.text.length),
+    );
   }
 
   @override
@@ -72,6 +83,14 @@ class _AddFuelDistWidgetState extends ConsumerState<AddFuelDistWidget> {
     _dateTimeController.text = DateFormat(
       'dd MMM yy HH:mm',
     ).format(_startSession!);
+  }
+
+  Future<void> _openCloseSessionPage() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => CloseFuelSessionPage(session: widget.session),
+      ),
+    );
   }
 
   Future<void> _submit() async {
@@ -164,254 +183,203 @@ class _AddFuelDistWidgetState extends ConsumerState<AddFuelDistWidget> {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.black.withValues(alpha: .1),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-            child: Column(
+          CardWidget(
+            header: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    border: Border(bottom: BorderSide(color: AppColors.grey)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.start,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
                             children: [
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.check_circle_outline_rounded,
-                                      size: 12,
-                                      color: AppColors.white,
-                                    ),
-                                    Gap(4),
-                                    Text(
-                                      "Sesi Aktif",
-                                      style: TextStyle(
-                                        color: AppColors.white,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                              Icon(
+                                Icons.check_circle_outline_rounded,
+                                size: 12,
+                                color: AppColors.white,
                               ),
                               Gap(4),
                               Text(
-                                'Shift ${session.shift} - Mulai ${DateFormat('HH:mm').format(session.openedAt)}',
-                                softWrap: true,
+                                "Sesi Aktif",
                                 style: TextStyle(
+                                  color: AppColors.white,
+                                  fontWeight: FontWeight.w600,
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.blueGrey,
                                 ),
                               ),
                             ],
                           ),
-                          Gap(8),
-                          ElevatedButton(
-                            onPressed: pending.isEmpty && failed.isEmpty
-                                ? () {}
-                                : null,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 4,
-                                horizontal: 12,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                side: BorderSide(color: AppColors.primary),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              spacing: 4,
-                              children: [
-                                const Text(
-                                  'Tutup Sesi',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ],
+                        ),
+                        Gap(4),
+                        Text(
+                          'Shift ${session.shift} - Mulai ${DateFormat('HH:mm').format(session.openedAt)}',
+                          softWrap: true,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.blueGrey,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Gap(8),
+                    ElevatedButton(
+                      onPressed: pending.isEmpty && failed.isEmpty
+                          ? _openCloseSessionPage
+                          : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 4,
+                          horizontal: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          side: BorderSide(color: AppColors.primary),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        spacing: 4,
+                        children: [
+                          const Text(
+                            'Akhiri Sesi',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
                             ),
                           ),
                         ],
                       ),
-                      Gap(12),
-                      Text(
-                        '${session.fuelTruck.code} - ${session.fuelTruck.name}',
-                        softWrap: true,
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: AppColors.black,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        'Driver : ${session.driver.name}',
-                        style: TextStyle(color: Colors.blueGrey),
-                      ),
-                      Gap(12),
-                    ],
-                  ),
-                ),
-                Gap(12),
-                Row(
-                  spacing: 16,
-                  children: [
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.tertiary,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Sisa Stok',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            Text(
-                              '${nf.format(session.stock_liters - pendingLiters)} L',
-                              style: TextStyle(
-                                color: AppColors.black,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.tertiary,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Total Distribusi',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            Text(
-                              '${nf.format(session.issueSummary.totalLiters + pendingLiters)} L - ${session.issueSummary.count + pending.length} Unit',
-                              style: TextStyle(
-                                color: AppColors.black,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                     ),
                   ],
+                ),
+                Gap(12),
+                Text(
+                  '${session.fuelTruck.code} - ${session.fuelTruck.name}',
+                  softWrap: true,
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: AppColors.black,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  'Driver : ${session.driver.name}',
+                  style: TextStyle(color: Colors.blueGrey),
+                ),
+              ],
+            ),
+            content: Row(
+              spacing: 16,
+              children: [
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.tertiary,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Sisa Stok',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        Text(
+                          '${nf.format(session.stock_liters - pendingLiters)} L',
+                          style: TextStyle(
+                            color: AppColors.black,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.tertiary,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Total Distribusi',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        Text(
+                          '${nf.format(session.issueSummary.totalLiters + pendingLiters)} L - ${session.issueSummary.count + pending.length} Unit',
+                          style: TextStyle(
+                            color: AppColors.black,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.only(top: 16),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.black.withValues(alpha: .1),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
+
+          Gap(16),
+          CardWidget(
+            header: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const Text(
+                  'Form Distribusi BBM',
+                  softWrap: true,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+                Text(
+                  DateFormat('dd MMM yyyy').format(DateTime.now()),
+                  softWrap: true,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.secondaryLight,
+                  ),
                 ),
               ],
             ),
-            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-            child: Column(
+            content: Column(
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(color: Colors.grey.shade300),
-                    ),
-                  ),
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const Text(
-                        'Form Distribusi BBM',
-                        softWrap: true,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      Text(
-                        DateFormat('dd MMM yyyy').format(DateTime.now()),
-                        softWrap: true,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.secondaryLight,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Gap(24),
                 if (pending.isNotEmpty) ...[
                   SizedBox(
                     width: double.infinity,
@@ -829,6 +797,7 @@ class _AddFuelDistWidgetState extends ConsumerState<AddFuelDistWidget> {
                       InputText(
                         key: const ValueKey('liters'),
                         labelText: 'Total Liter',
+                        controller: _literController,
                         keyboardType: TextInputType.number,
                         validator: FormBuilderValidators.compose([
                           FormBuilderValidators.required(
@@ -838,6 +807,27 @@ class _AddFuelDistWidgetState extends ConsumerState<AddFuelDistWidget> {
                         onSaved: (value) {
                           _formData['liters'] = value;
                         },
+                      ),
+                      Row(
+                        spacing: 12,
+                        children: [
+                          addLiterButton(
+                            onTap: () => _addLiters(10),
+                            title: '+10',
+                          ),
+                          addLiterButton(
+                            onTap: () => _addLiters(25),
+                            title: '+25',
+                          ),
+                          addLiterButton(
+                            onTap: () => _addLiters(50),
+                            title: '+50',
+                          ),
+                          addLiterButton(
+                            onTap: () => _addLiters(100),
+                            title: '+100',
+                          ),
+                        ],
                       ),
 
                       InputText(
@@ -906,53 +896,51 @@ class _AddFuelDistWidgetState extends ConsumerState<AddFuelDistWidget> {
                           _formData['notes'] = value;
                         },
                       ),
-
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            _submit();
-                          },
-
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 6,
-                              horizontal: 24,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            spacing: 8,
-                            children: [
-                              Icon(
-                                Icons.add_circle_outline_rounded,
-                                size: 20,
-                                color: AppColors.white,
-                              ),
-                              const Text(
-                                'Simpan Data',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                 ),
               ],
             ),
+            footer: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  _submit();
+                },
+
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 6,
+                    horizontal: 24,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  spacing: 8,
+                  children: [
+                    Icon(
+                      Icons.add_circle_outline_rounded,
+                      size: 20,
+                      color: AppColors.white,
+                    ),
+                    const Text(
+                      'Simpan Data',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-          // Add more widgets to display session details
         ],
       ),
     );
@@ -991,6 +979,28 @@ class TypeButton extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
+      ),
+    );
+  }
+}
+
+class addLiterButton extends StatelessWidget {
+  final VoidCallback onTap;
+  final String title;
+
+  const addLiterButton({super.key, required this.onTap, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: AppColors.accent),
+        ),
+        child: Text(title, style: TextStyle(fontSize: 12)),
       ),
     );
   }

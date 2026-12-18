@@ -21,6 +21,7 @@ class InputText extends StatelessWidget {
   final bool autofocus;
   final void Function(String?)? onChanged;
   final List<TextInputFormatter>? inputFormatters;
+  final int? maxLength;
 
   const InputText({
     super.key,
@@ -28,6 +29,7 @@ class InputText extends StatelessWidget {
     required this.labelText,
     this.keyboardType,
     this.inputFormatters,
+    this.maxLength,
     this.prefixIcon,
     this.validator,
     this.onSaved,
@@ -50,6 +52,7 @@ class InputText extends StatelessWidget {
       controller: controller,
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
+      maxLength: maxLength,
       obscureText: obscureText,
       maxLines: maxLines,
       minLines: minLines,

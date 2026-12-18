@@ -209,7 +209,7 @@ final getFuelTruckProvider =
     );
 
 typedef _$GetFuelTruck = AutoDisposeAsyncNotifier<List<FuelTruckModel>>;
-String _$createSessionHash() => r'ef44158ca6634f02fc4d98339c8959122664fb6c';
+String _$createSessionHash() => r'9aadccbcf58802b2eba87416e70c514bda4d1633';
 
 /// See also [CreateSession].
 @ProviderFor(CreateSession)
@@ -225,6 +225,22 @@ final createSessionProvider =
     );
 
 typedef _$CreateSession = AutoDisposeAsyncNotifier<void>;
+String _$closeFuelSessionHash() => r'6dea74f8c4c94ca6828e032f5da06ca50225f457';
+
+/// See also [CloseFuelSession].
+@ProviderFor(CloseFuelSession)
+final closeFuelSessionProvider =
+    AutoDisposeAsyncNotifierProvider<CloseFuelSession, void>.internal(
+      CloseFuelSession.new,
+      name: r'closeFuelSessionProvider',
+      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+          ? null
+          : _$closeFuelSessionHash,
+      dependencies: null,
+      allTransitiveDependencies: null,
+    );
+
+typedef _$CloseFuelSession = AutoDisposeAsyncNotifier<void>;
 String _$fuelIssueHash() => r'c85b277f62609a6d1a3b53ab9dfac6b414aa9602';
 
 /// See also [FuelIssue].
@@ -454,5 +470,172 @@ final getSubContUnitProvider =
     );
 
 typedef _$GetSubContUnit = AutoDisposeAsyncNotifier<List<SubContUnitModel>>;
+String _$historyFuelSessionHash() =>
+    r'fdbc47f076b5954daa946563a65dd9b6d1ba2ce3';
+
+/// See also [HistoryFuelSession].
+@ProviderFor(HistoryFuelSession)
+final historyFuelSessionProvider =
+    AutoDisposeAsyncNotifierProvider<
+      HistoryFuelSession,
+      List<FuelSessionModel>
+    >.internal(
+      HistoryFuelSession.new,
+      name: r'historyFuelSessionProvider',
+      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+          ? null
+          : _$historyFuelSessionHash,
+      dependencies: null,
+      allTransitiveDependencies: null,
+    );
+
+typedef _$HistoryFuelSession = AutoDisposeAsyncNotifier<List<FuelSessionModel>>;
+String _$getDetailFuelSessionHash() =>
+    r'515f57c28fb839480f2dd0df2e22f362594bf1ac';
+
+abstract class _$GetDetailFuelSession
+    extends BuildlessAutoDisposeAsyncNotifier<FuelSessionModel> {
+  late final String id;
+
+  FutureOr<FuelSessionModel> build({required String id});
+}
+
+/// See also [GetDetailFuelSession].
+@ProviderFor(GetDetailFuelSession)
+const getDetailFuelSessionProvider = GetDetailFuelSessionFamily();
+
+/// See also [GetDetailFuelSession].
+class GetDetailFuelSessionFamily extends Family<AsyncValue<FuelSessionModel>> {
+  /// See also [GetDetailFuelSession].
+  const GetDetailFuelSessionFamily();
+
+  /// See also [GetDetailFuelSession].
+  GetDetailFuelSessionProvider call({required String id}) {
+    return GetDetailFuelSessionProvider(id: id);
+  }
+
+  @override
+  GetDetailFuelSessionProvider getProviderOverride(
+    covariant GetDetailFuelSessionProvider provider,
+  ) {
+    return call(id: provider.id);
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'getDetailFuelSessionProvider';
+}
+
+/// See also [GetDetailFuelSession].
+class GetDetailFuelSessionProvider
+    extends
+        AutoDisposeAsyncNotifierProviderImpl<
+          GetDetailFuelSession,
+          FuelSessionModel
+        > {
+  /// See also [GetDetailFuelSession].
+  GetDetailFuelSessionProvider({required String id})
+    : this._internal(
+        () => GetDetailFuelSession()..id = id,
+        from: getDetailFuelSessionProvider,
+        name: r'getDetailFuelSessionProvider',
+        debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+            ? null
+            : _$getDetailFuelSessionHash,
+        dependencies: GetDetailFuelSessionFamily._dependencies,
+        allTransitiveDependencies:
+            GetDetailFuelSessionFamily._allTransitiveDependencies,
+        id: id,
+      );
+
+  GetDetailFuelSessionProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.id,
+  }) : super.internal();
+
+  final String id;
+
+  @override
+  FutureOr<FuelSessionModel> runNotifierBuild(
+    covariant GetDetailFuelSession notifier,
+  ) {
+    return notifier.build(id: id);
+  }
+
+  @override
+  Override overrideWith(GetDetailFuelSession Function() create) {
+    return ProviderOverride(
+      origin: this,
+      override: GetDetailFuelSessionProvider._internal(
+        () => create()..id = id,
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        id: id,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeAsyncNotifierProviderElement<
+    GetDetailFuelSession,
+    FuelSessionModel
+  >
+  createElement() {
+    return _GetDetailFuelSessionProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is GetDetailFuelSessionProvider && other.id == id;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, id.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+mixin GetDetailFuelSessionRef
+    on AutoDisposeAsyncNotifierProviderRef<FuelSessionModel> {
+  /// The parameter `id` of this provider.
+  String get id;
+}
+
+class _GetDetailFuelSessionProviderElement
+    extends
+        AutoDisposeAsyncNotifierProviderElement<
+          GetDetailFuelSession,
+          FuelSessionModel
+        >
+    with GetDetailFuelSessionRef {
+  _GetDetailFuelSessionProviderElement(super.provider);
+
+  @override
+  String get id => (origin as GetDetailFuelSessionProvider).id;
+}
+
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

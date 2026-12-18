@@ -95,6 +95,15 @@ class _AddFuelSessionWidgetState extends ConsumerState<AddFuelSessionWidget> {
     super.dispose();
   }
 
+  @override
+  void initState() {
+    super.initState();
+    _startSession = DateTime.now();
+    _dateTimeController.text = DateFormat(
+      'dd-MMM-yy HH:mm',
+    ).format(_startSession!);
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     _formKey.currentState!.save();
@@ -442,7 +451,7 @@ class _AddFuelSessionWidgetState extends ConsumerState<AddFuelSessionWidget> {
                             onConfirm: (date) {
                               _startSession = date;
                               _dateTimeController.text = DateFormat(
-                                'dd-MMM-yy HH:mm:ss',
+                                'dd-MMM-yy HH:mm',
                               ).format(date);
                             },
                             currentTime: _startSession != null

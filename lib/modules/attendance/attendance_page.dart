@@ -219,12 +219,12 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
     }
 
     if (_isLocationSuspicious(_lastPosition!)) {
-      if (kReleaseMode) {
-        _showFatalDialog(
-          'Lokasi tidak valid. Pastikan anda tidak menggunakan lokasi palsu atau hubungi administrator.',
-        );
-        return;
-      }
+      // if (kReleaseMode) {
+      _showFatalDialog(
+        'Lokasi tidak valid. Pastikan anda tidak menggunakan lokasi palsu atau hubungi administrator.',
+      );
+      return;
+      // }
     }
 
     if (type == 'in') {

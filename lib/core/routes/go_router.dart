@@ -7,7 +7,9 @@ import 'package:flutter_eapps/modules/auth/login_screen.dart';
 import 'package:flutter_eapps/modules/coal-weight/coal_weight_page.dart';
 import 'package:flutter_eapps/modules/daily_activity/daily_activity_page.dart';
 import 'package:flutter_eapps/modules/dashboard/dashboard_page.dart';
+import 'package:flutter_eapps/modules/fuel_dist/details_fuel_session.dart';
 import 'package:flutter_eapps/modules/fuel_dist/fuel_dist_page.dart';
+import 'package:flutter_eapps/modules/fuel_dist/history_fuel_dist.dart';
 import 'package:flutter_eapps/modules/hazard/hazard_details_screen.dart';
 import 'package:flutter_eapps/modules/hazard/hazard_page.dart';
 import 'package:flutter_eapps/modules/hazard_action/hazard_action_details_screen.dart';
@@ -265,6 +267,18 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/fuel-distribution',
         name: 'fuel-distribution',
         builder: (context, state) => const FuelDistPage(),
+      ),
+
+      GoRoute(
+        path: '/fuel-distribution/history',
+        name: 'fuel-distribution-history',
+        builder: (context, state) => const HistoryFuelDistPage(),
+      ),
+      GoRoute(
+        path: '/fuel-session/:id',
+        name: 'fuel-session-details',
+        builder: (context, state) =>
+            DetailsFuelSessionPage(id: state.pathParameters['id']!),
       ),
 
       GoRoute(

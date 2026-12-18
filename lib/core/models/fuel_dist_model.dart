@@ -16,7 +16,7 @@ class FuelSessionModel {
   final double? closingGapLiters;
   final double stock_liters;
   final dynamic closedBy;
-  final List<FuelIssueModel> issues;
+  final List<FuelIssueModel>? issues;
   final FuelIssueSummaryModel issueSummary;
 
   FuelSessionModel({
@@ -35,7 +35,7 @@ class FuelSessionModel {
     this.closingGapLiters,
     this.closedBy,
     required this.stock_liters,
-    required this.issues,
+    this.issues,
     required this.issueSummary,
   });
 
@@ -60,8 +60,8 @@ class FuelSessionModel {
       closingGapLiters: _toDouble(json['closing_gap_liters']),
       stock_liters: (json['stock_liters'] as num).toDouble(),
       closedBy: json['closed_by'],
-      issues: (json['issues'] as List<dynamic>? ?? [])
-          .map((e) => FuelIssueModel.fromJson(e as Map<String, dynamic>))
+      issues: (json['issues'] as List<dynamic>?)
+          ?.map((e) => FuelIssueModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       issueSummary: FuelIssueSummaryModel.fromJson(json['issue_summary']),
     );

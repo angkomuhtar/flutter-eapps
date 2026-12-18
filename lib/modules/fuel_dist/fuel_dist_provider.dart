@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_eapps/core/dio/dio_factory.dart';
@@ -136,7 +138,13 @@ class CreateSession extends _$CreateSession {
 
   Future<(bool, String?)> store(Map<String, dynamic> data) async {
     try {
-      await _dio.post('/fuel/sessions', data: data);
+      final image = data['photo'] as File;
+      final fileName = image.path.split('/').last;
+      final formData = FormData.fromMap({
+        ...data,
+        'photo': await MultipartFile.fromFile(image.path, filename: fileName),
+      });
+      await _dio.post('/fuel/sessions', data: formData);
       return (true, null);
     } catch (e) {
       String errorMessage = 'Terjadi kesalahan';
@@ -147,6 +155,37 @@ class CreateSession extends _$CreateSession {
         errorMessage = getErrorMessage(statusCode ?? 0);
       }
       return (false, errorMessage);
+    }
+  }
+}
+
+@riverpod
+class CloseFuelSession extends _$CloseFuelSession {
+  late final Dio _dio;
+
+  @override
+  FutureOr<void> build() {
+    _dio = ref.read(dioProvider(ApiType.plant));
+  }
+
+  Future<(bool, String?)> submit(Map<String, dynamic> data) async {
+    try {
+      final image = data['photo'] as File;
+      final fileName = image.path.split('/').last;
+      final formData = FormData.fromMap({
+        ...data,
+        'photo': await MultipartFile.fromFile(image.path, filename: fileName),
+      });
+      final path = '/fuel/sessions/${data['id']}/close';
+      debugPrint('URL: ${_dio.options.baseUrl}$path');
+      await _dio.patch(path, data: formData);
+      ref.invalidate(getCurrentFuelSessionProvider);
+      return (true, null);
+    } catch (e) {
+      if (e is DioException) {
+        return (false, getErrorMessage(e.response?.statusCode ?? 0));
+      }
+      return (false, 'Terjadi kesalahan');
     }
   }
 }
@@ -413,6 +452,112 @@ class GetSubContUnit extends _$GetSubContUnit {
         }
       }
       throw Exception('Failed to load list: $e');
+    }
+  }
+}
+
+@riverpod
+class HistoryFuelSession extends _$HistoryFuelSession {
+  late Dio _dio;
+
+  int _page = 1;
+  String _filter = "";
+  bool _hasMore = true;
+  final List<FuelSessionModel> _items = [];
+
+  @override
+  Future<List<FuelSessionModel>> build() async {
+    _dio = ref.read(dioProvider(ApiType.plant));
+    return _fetch(reset: true);
+  }
+
+  Future<List<FuelSessionModel>> _fetch({bool reset = false}) async {
+    if (reset) {
+      _page = 1;
+      _hasMore = true;
+      _items.clear();
+    }
+
+    if (!_hasMore) return _items;
+    try {
+      final res = await _dio.get(
+        '/fuel/sessions',
+        queryParameters: {'page': _page, 'status': _filter, 'per_page': 10},
+      );
+
+      final List data = res.data['data'];
+      final meta = res.data['meta'];
+
+      final newItems = (data).map((e) {
+        return FuelSessionModel.fromJson(e);
+      }).toList();
+
+      _items.addAll(newItems);
+
+      final currentPage = meta['current_page'];
+      final lastPage = meta['last_page'];
+
+      _hasMore = currentPage < lastPage;
+
+      if (_hasMore) _page++;
+
+      return _items;
+    } catch (e) {
+      debugPrint('Error get list session: $e');
+      return [];
+    }
+  }
+
+  Future<void> loadMore() async {
+    if (!_hasMore || state.isLoading) return;
+
+    state = await AsyncValue.guard(() async {
+      return await _fetch();
+    });
+  }
+
+  bool get hasMore => _hasMore;
+  String get filter => _filter;
+
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+
+    state = await AsyncValue.guard(() async {
+      return await _fetch(reset: true);
+    });
+  }
+
+  Future<void> setFilter(String filter) async {
+    _filter = filter;
+    await refresh();
+  }
+}
+
+@riverpod
+class GetDetailFuelSession extends _$GetDetailFuelSession {
+  late Dio _dio;
+
+  @override
+  Future<FuelSessionModel> build({required String id}) async {
+    _dio = ref.read(dioProvider(ApiType.plant));
+    return _fetch(id: id);
+  }
+
+  Future<FuelSessionModel> _fetch({required String id}) async {
+    try {
+      debugPrint('test');
+      final res = await _dio.get('fuel/sessions/$id');
+      final data = res.data['data'];
+      debugPrint('${data}');
+      return FuelSessionModel.fromJson(data);
+    } catch (e) {
+      debugPrint('Error fetching current: $e');
+      String errorMessage = 'Terjadi kesalahan';
+      if (e is DioException) {
+        final statusCode = e.response?.statusCode;
+        errorMessage = getErrorMessage(statusCode ?? 0);
+      }
+      throw AppException(errorMessage);
     }
   }
 }

@@ -45,14 +45,14 @@ class _FuelDistPageState extends ConsumerState<FuelDistPage>
               title: 'Distribusi Bahan Bakar',
               trailing: ElevatedButton(
                 onPressed: () {
-                  context.push('/absence-history');
+                  context.push('/fuel-distribution/history');
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
                   shadowColor: AppColors.black.withValues(alpha: 0.0),
                   padding: const EdgeInsets.symmetric(
-                    vertical: 8,
                     horizontal: 4,
+                    vertical: 8,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
